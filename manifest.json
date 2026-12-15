@@ -1,0 +1,25 @@
+{
+  "name": "The Exiled Mad Witch",
+  "short_name": "Exiled Witch",
+  "description": "Metroidvania-roguelite de bruxa exilada com encantamentos proibidos, 4 direções e suporte a Gamepad.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0a12",
+  "theme_color": "#1a1124",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

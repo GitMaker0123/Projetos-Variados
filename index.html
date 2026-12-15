@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1124" />
+  <title>The Exiled Mad Witch</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./css-style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- HUD: Canto Superior Esquerdo (Nivel + PV, PE, PM) -->
+    <div id="hud-top-left">
+      <div id="hud-level">NV. 1 • BRUXA</div>
+      <div class="hud-bar-row">
+        <span class="hud-bar-label">PV</span>
+        <div class="hud-bar-track"><div id="bar-hp" class="hud-bar-fill"></div></div>
+        <span id="val-hp" class="hud-bar-val">75/75</span>
+      </div>
+      <div class="hud-bar-row">
+        <span class="hud-bar-label">PE</span>
+        <div class="hud-bar-track"><div id="bar-pe" class="hud-bar-fill"></div></div>
+        <span id="val-pe" class="hud-bar-val">100/100</span>
+      </div>
+      <div class="hud-bar-row">
+        <span class="hud-bar-label">PM</span>
+        <div class="hud-bar-track"><div id="bar-pm" class="hud-bar-fill"></div></div>
+        <span id="val-pm" class="hud-bar-val">220/220</span>
+      </div>
+    </div>
+
+    <!-- HUD: Canto Inferior (Cristais de Essencia e Lascas) -->
+    <div id="hud-bottom">
+      <span class="essence-badge" id="hud-fragments">Fragmentos: 0</span>
+    </div>
+
+    <button id="map-open" class="menu-btn" hidden>Mapa</button>
+    <!-- Tela Inicial / Escolha de Classe -->
+    <div id="title-overlay" class="overlay-panel active">
+      <div class="panel-box" style="max-width:460px; text-align:center;">
+        <h1 class="panel-title" style="font-size:24px;">THE EXILED MAD WITCH</h1>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+          Controles personalizáveis nas configurações.
+        </p>
+        <div style="margin-bottom:14px;">
+          <label for="select-class" style="display:block; font-size:13px; margin-bottom:6px;">Classe Inicial:</label>
+          <select id="select-class" class="menu-btn" style="width:100%;">
+            <option value="bruxa">Bruxa (75 PV / 100 PE / 220 PM)</option>
+            <option value="cleriga">Clériga</option>
+            <option value="alquimista">Alquimista</option>
+            <option value="maga">Maga</option>
+            <option value="maga_sortilegios">Maga de Sortilégios</option>
+            <option value="piromantica">Piromântica</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button id="btn-title-settings" class="menu-btn">Configurações</button>
+          <button id="btn-continue-save" class="menu-btn">Continuar Jornada</button>
+          <button id="btn-start-new-class" class="menu-btn">Novo Jogo com Classe Selecionada</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu de Pausa (3 linhas) -->
+    <div id="pause-overlay" class="overlay-panel" aria-hidden="true">
+      <div class="panel-box" style="width:auto;">
+        <h2 class="panel-title" style="text-align:center;">PAUSA</h2>
+        <div id="pause-menu-list">
+          <button id="btn-exit-menu" class="menu-btn">Sair para o Menu</button>
+          <button id="btn-open-settings" class="menu-btn">Configurações</button>
+          <button id="btn-resume-game" class="menu-btn">Retomar jogo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuracoes -->
+    <div id="settings-overlay" class="overlay-panel" aria-hidden="true">
+      <div class="panel-box" style="max-width:720px;max-height:92vh;overflow:auto;">
+        <h2 class="panel-title">CONFIGURAÇÕES</h2>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+          <label>Idioma / Language / Idioma<select id="set-language" class="menu-btn"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></label>
+          <label style="font-size:13px;">Qualidade gráfica:
+            <select id="set-graphics" class="menu-btn" style="width:100%;margin-top:6px"><option value="low">Leve — 640 × 360</option><option value="balanced">Equilibrada — 960 × 540</option><option value="high">Alta — 1280 × 720</option></select>
+          </label>
+          <label style="font-size:13px;">Volume geral:
+            <input id="set-volume" type="range" min="0" max="1" step="0.05" value="0.7" style="width:100%;" />
+          </label>
+          <label>Volume dos Efeitos:<input id="set-sfx" type="range" min="0" max="1" step="0.05" value="1" style="width:100%" /></label>
+          <label><input id="set-mute" type="checkbox"/> Silenciar áudio</label>
+          <label style="font-size:13px;">Zona Morta do Analógico (Gamepad):
+            <input id="set-deadzone" type="range" min="0.1" max="0.6" step="0.05" value="0.25" style="width:100%;" />
+          </label>
+        </div>
+        <h3>Remapeamento de controles</h3><p id="binding-hint">Selecione uma ação e pressione uma tecla. Escolha os botões do controle na lista.</p><div id="binding-list"></div><button id="reset-bindings" class="menu-btn">Restaurar controles padrão</button>
+        <button id="btn-close-settings" class="menu-btn" style="width:100%;">Salvar e Voltar</button>
+      </div>
+    </div>
+
+    <!-- Inventario Aberto com Faixa Superior -->
+    <div id="inventory-overlay" class="overlay-panel" aria-hidden="true">
+      <div class="panel-box">
+        <h2 class="panel-title">INVENTÁRIO</h2>
+        <div id="inv-category-bar">
+          <button class="inv-cat-btn active" data-cat="weapons">Armas</button>
+          <button class="inv-cat-btn" data-cat="shields">Escudos</button>
+          <button class="inv-cat-btn" data-cat="consumables">Consumíveis</button>
+          <button class="inv-cat-btn" data-cat="staffs">Cajados</button>
+          <button class="inv-cat-btn" data-cat="wands">Varinhas</button>
+          <button class="inv-cat-btn" data-cat="armors">Armaduras</button>
+          <button class="inv-cat-btn" data-cat="spells">Magias</button>
+          <button class="inv-cat-btn" data-cat="other">Outros</button>
+          <button class="inv-cat-btn" data-cat="valuables">Itens de Valor</button>
+          <button class="inv-cat-btn" data-cat="rings">Anéis (Máx 4)</button>
+        </div>
+        <div id="inv-list-vertical"></div>
+        <div id="inv-grid-items"></div>
+      </div>
+    </div>
+
+    <div id="map-overlay" class="overlay-panel">
+      <div class="panel-box"><h2 class="panel-title">MAPA DO MUNDO</h2><div id="map-progress"></div>
+      <p style="font-size:12px;color:var(--text-muted)">Contorno: inexplorada • Roxo: visitada • Dourado: sala atual. Regiões principais ligadas na ordem de leitura; santuário por portal.</p>
+      <div id="map-regions"></div><div id="map-selected"></div>
+      <div class="map-tools"><button class="menu-btn" data-map-pin="red">● Vermelho</button><button class="menu-btn" data-map-pin="gold">◆ Dourado</button><button class="menu-btn" data-map-pin="blue">▲ Azul</button><button class="menu-btn" data-map-pin="green">✚ Verde</button><button class="menu-btn" data-map-pin="">Remover pino</button><button id="map-close" class="menu-btn">Fechar</button></div></div>
+    </div>
+    <!-- Mesa de Encantamento -->
+    <div id="forge-overlay" class="overlay-panel" aria-hidden="true">
+      <div class="panel-box">
+        <h2 class="panel-title">MESA DE ENCANTAMENTO</h2>
+        <div class="forge-slots-row">
+          <div id="forge-slot-1" class="forge-slot">Magia 1<br/><span id="forge-name-1">-</span></div>
+          <div id="forge-slot-2" class="forge-slot">Magia 2<br/><span id="forge-name-2">-</span></div>
+          <div id="forge-slot-extra" class="forge-slot">Lasca / Superior<br/><span id="forge-splinters-count">0</span></div>
+          <div id="forge-slot-result" class="forge-slot result-slot">Resultado<br/><span id="forge-result-name">-</span></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button id="btn-cycle-spells" class="menu-btn">Trocar Magias dos Slots</button>
+          <button id="btn-add-splinter" class="menu-btn">+1 Lasca Extra</button>
+          <button id="btn-do-forge" class="menu-btn">Combinar na Mesa</button>
+          <button id="btn-close-forge" class="menu-btn">Fechar Mesa</button>
+        </div>
+        <div id="forge-output-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sons curtos embutidos no proprio HTML -->
+  <script id="embedded-sfx-config" type="application/json">
+    {
+      "dash": { "freq": 280, "duration": 0.09, "type": "sawtooth" },
+      "cast": { "freq": 520, "duration": 0.14, "type": "triangle" },
+      "forge": { "freq": 660, "duration": 0.22, "type": "sine" },
+      "pickup": { "freq": 880, "duration": 0.08, "type": "sine" }
+    }
+  </script>
+  <script>
+    const WitchSFX = (() => {
+      let ctx = null;
+      let volume = 0.7;
+      const cfg = JSON.parse(document.getElementById('embedded-sfx-config').textContent);
+      function play(key) {
+        const spec = cfg[key];
+        if (!spec || volume <= 0) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = spec.type;
+        osc.frequency.setValueAtTime(spec.freq, ctx.currentTime);
+        gain.gain.setValueAtTime(Math.max(0.001, 0.17 * volume), ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + spec.duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + spec.duration);
+        osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      }
+      return { play, setVolume: (v) => { volume = Math.max(0, Math.min(1, v ?? 0.7)); } };
+    })();
+  </script>
+
+  <script src="./js-i18n.js"></script>
+  <script src="./js-options.js"></script>
+  <script src="./js-db.js"></script>
+  <script src="./js-gamepad.js"></script>
+  <script src="./js-classes-stats.js"></script>
+  <script src="./js-enchantment.js"></script>
+  <script src="./js-world.js"></script>
+  <script src="./js-combat-player.js"></script>
+  <script src="./js-render.js"></script>
+  <script src="./js-map.js"></script>
+  <script src="./js-main.js"></script>
+</body>
+</html>
